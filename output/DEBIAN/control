@@ -5,5 +5,6 @@ Homepage: https://github.com/astral-sh/ruff
 Package: ruff
 Version: ruff_VERSION-BUILD_VERSION~griffo
 Architecture: SUPPORTED_ARCHITECTURES
+Depends: RUFF_DEPENDS
 Description: An extremely fast Python linter and code formatter, written in Rust.
 

@@ -44,6 +44,20 @@ get_ruff_release() {
     esac
 }
 
+# Depends per architecture. The musl builds are static: no Depends line at all.
+# The glibc builds' floor, measured on 0.17.8 with
+# readelf --dyn-syms -W ruff | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
+# is 2.17 (ppc64el), 2.16 (s390x) and 2.30 (riscv64), below every suite's
+# glibc. All three link libgcc_s; riscv64 also links libatomic.
+get_ruff_depends() {
+    case "$1" in
+        "ppc64el") echo "libc6 (>= 2.17), libgcc-s1" ;;
+        "s390x")   echo "libc6 (>= 2.16), libgcc-s1" ;;
+        "riscv64") echo "libc6 (>= 2.30), libgcc-s1, libatomic1" ;;
+        *)         echo "" ;;
+    esac
+}
+
 # Function to build for a specific architecture
 build_architecture() {
     local build_arch=$1
@@ -86,7 +100,8 @@ build_architecture() {
         --build-arg BUILD_VERSION="$BUILD_VERSION" \
         --build-arg FULL_VERSION="$FULL_VERSION" \
         --build-arg ARCH="$build_arch" \
-        --build-arg RUFF_RELEASE="$ruff_release"; then
+        --build-arg RUFF_RELEASE="$ruff_release" \
+        --build-arg RUFF_DEPENDS="$(get_ruff_depends "$build_arch")"; then
         echo "❌ Failed to build Docker image for $build_arch"
         return 1
     fi

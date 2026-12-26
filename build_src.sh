@@ -52,14 +52,17 @@ build_source_package() {
     # Copy Debian packaging directory
     cp -r debian "$BUILD_DIR/"
 
-    # Generate the changelog (overwrites placeholder)
-    cat > "$BUILD_DIR/debian/changelog" << EOF
+    # Generate the changelog, unless debian/changelog already has an entry for
+    # exactly this version: a build bump (+N) writes its reason there.
+    if [ "$(dpkg-parsechangelog -l debian/changelog -S Version)" != "$FULL_VERSION" ]; then
+        cat > "$BUILD_DIR/debian/changelog" << EOF
 ruff (${FULL_VERSION}) stable; urgency=medium
 
   * New upstream release ${ruff_VERSION}.
 
  -- Dario Griffo <dariogriffo@gmail.com>  $(date -R)
 EOF
+    fi
 
     # Build source package (.dsc + .debian.tar.xz); reuses existing .orig.tar.gz
     dpkg-source -b "$BUILD_DIR"

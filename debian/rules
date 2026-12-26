@@ -2,6 +2,19 @@
 DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
 RUFF_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/[-~].*//')
 
+# Same per-arch choices as build_debian.sh: static musl builds (no Depends)
+# where upstream has them, glibc builds otherwise. glibc floor: 2.17 on
+# ppc64el, 2.16 on s390x, 2.30 on riscv64 (which also links libatomic).
+ifeq ($(DEB_HOST_ARCH),ppc64el)
+RUFF_DEPENDS := libc6 (>= 2.17), libgcc-s1
+else ifeq ($(DEB_HOST_ARCH),s390x)
+RUFF_DEPENDS := libc6 (>= 2.16), libgcc-s1
+else ifeq ($(DEB_HOST_ARCH),riscv64)
+RUFF_DEPENDS := libc6 (>= 2.30), libgcc-s1, libatomic1
+else
+RUFF_DEPENDS :=
+endif
+
 %:
 	dh $@
 
@@ -37,6 +50,9 @@ override_dh_auto_clean:
 		RUFF_RELEASE=$$(cat .ruff_release_name); \
 		rm -rf "$$RUFF_RELEASE" .ruff_release_name || true; \
 	fi
+
+override_dh_gencontrol:
+	dh_gencontrol -- -Vruff:Depends="$(RUFF_DEPENDS)"
 
 override_dh_strip:
 

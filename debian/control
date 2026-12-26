@@ -9,7 +9,7 @@ Rules-Requires-Root: no
 
 Package: ruff
 Architecture: amd64 arm64 armel armhf ppc64el s390x riscv64 i386
-Depends: ${misc:Depends}
+Depends: ${misc:Depends}, ${ruff:Depends}
 Description: An extremely fast Python linter and code formatter, written in Rust
  Ruff is an extremely fast Python linter and code formatter that can replace
  Flake8, isort, Black and dozens of plugins while running 10-100x faster.

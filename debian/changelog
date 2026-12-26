@@ -1,5 +1,9 @@
-ruff (0.0.0-1) UNRELEASED; urgency=medium
+ruff (0.17.8-2~griffo) stable; urgency=medium
 
-  * Placeholder changelog — overwritten by build_src.sh per distribution.
+  * Declare Depends for the glibc builds (ppc64el, s390x, riscv64), which
+    had none: libc6 (>= 2.17) on ppc64el, libc6 (>= 2.16) on s390x and
+    libc6 (>= 2.30) on riscv64, plus libgcc-s1 on all three and libatomic1
+    on riscv64, whose binary links libatomic.so.1. Without it ruff could
+    fail to start on riscv64. The static musl builds keep no Depends.
 
- -- Dario Griffo <dariogriffo@gmail.com>  Mon, 01 Jan 2024 00:00:00 +0000
+ -- Dario Griffo <dariogriffo@gmail.com>  Sat, 26 Dec 2026 06:47:20 +0000
